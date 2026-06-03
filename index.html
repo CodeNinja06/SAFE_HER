@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+<title>SafeHer – Women's Safety App</title>
+<meta name="description" content="SafeHer – A women's personal safety app for Chhattisgarh"/>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+<div id="app">
+
+  <!-- TOP APP BAR -->
+  <header class="top-bar">
+    <div class="top-bar-logo">
+      <div class="logo-shield">🛡️</div>
+      <div class="logo-wordmark">
+        <span class="logo-text">SafeHer</span>
+        <span class="logo-sub">Chhattisgarh</span>
+      </div>
+    </div>
+    <div class="top-bar-actions">
+      <button class="icon-btn pulse-notif" id="notif-btn" aria-label="Notifications">
+        <span class="material-icons-round">notifications</span>
+        <span class="notif-badge">2</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- SCREEN CONTAINER -->
+  <main id="screen-container">
+
+    <!-- ═══ SCREEN 1: HOME DASHBOARD ═══ -->
+    <section class="screen active" id="screen-home">
+      <!-- Hero greeting -->
+      <div class="home-hero">
+        <div class="hero-bg-orb orb1"></div>
+        <div class="hero-bg-orb orb2"></div>
+        <div class="hero-content">
+          <p class="hero-date">Tuesday · 3 June 2026</p>
+          <h1 class="hero-title">Stay Safe,<br><span class="hero-name">Ayesha</span> 👋</h1>
+        </div>
+        <div class="safety-score-ring">
+          <svg viewBox="0 0 80 80" class="ring-svg">
+            <circle cx="40" cy="40" r="32" class="ring-bg"/>
+            <circle cx="40" cy="40" r="32" class="ring-fill" stroke-dasharray="181" stroke-dashoffset="27"/>
+          </svg>
+          <div class="ring-label">
+            <span class="ring-num">85</span>
+            <span class="ring-unit">Safe</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Status pill -->
+      <div class="status-pill">
+        <div class="status-dot-live"></div>
+        <span>Sharing with <strong>3 contacts</strong> · Active</span>
+        <span class="material-icons-round" style="font-size:16px;margin-left:auto;color:#2e7d32">share_location</span>
+      </div>
+
+      <!-- Map card -->
+      <div class="map-card-wrapper">
+        <div class="map-card-header">
+          <span class="material-icons-round">my_location</span>
+          <span>Raipur, Chhattisgarh</span>
+          <button class="map-expand-btn" onclick="goScreen('screen-tracking');setNav(document.querySelector('.nav-item:nth-child(2)'))">
+            <span class="material-icons-round">open_in_full</span>
+          </button>
+        </div>
+        <div class="map-card" id="home-map"></div>
+      </div>
+
+      <!-- Quick actions -->
+      <div class="qa-section">
+        <p class="section-label">Quick Actions</p>
+        <div class="quick-actions">
+          <button class="qa-btn" onclick="goScreen('screen-route');setNav(document.querySelector('.nav-item:nth-child(2)'))">
+            <div class="qa-icon-wrap" style="background:linear-gradient(135deg,#E3F2FD,#BBDEFB)">
+              <span class="qa-emoji">🗺️</span>
+            </div>
+            <span>Safe Route</span>
+          </button>
+          <button class="qa-btn" onclick="goScreen('screen-driver');setNav(document.querySelector('.nav-item:nth-child(4)'))">
+            <div class="qa-icon-wrap" style="background:linear-gradient(135deg,#FFF8E1,#FFECB3)">
+              <span class="qa-emoji">🚗</span>
+            </div>
+            <span>Verify Driver</span>
+          </button>
+          <button class="qa-btn" onclick="goScreen('screen-nearby');setNav(document.querySelector('.nav-item:nth-child(2)'))">
+            <div class="qa-icon-wrap" style="background:linear-gradient(135deg,#FCE4EC,#F8BBD9)">
+              <span class="qa-emoji">🏥</span>
+            </div>
+            <span>Nearby Help</span>
+          </button>
+          <button class="qa-btn" onclick="goScreen('screen-tracking');setNav(document.querySelector('.nav-item:nth-child(2)'))">
+            <div class="qa-icon-wrap" style="background:linear-gradient(135deg,#E8F5E9,#C8E6C9)">
+              <span class="qa-emoji">📡</span>
+            </div>
+            <span>Live Track</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- SOS area -->
+      <div class="sos-area">
+        <p class="sos-hint">Press &amp; hold for emergency SOS</p>
+        <div class="sos-wrapper">
+          <div class="sos-ring-anim r1"></div>
+          <div class="sos-ring-anim r2"></div>
+          <div class="sos-ring-anim r3"></div>
+          <!-- Progress ring SVG -->
+          <svg class="sos-progress-svg" viewBox="0 0 140 140">
+            <circle cx="70" cy="70" r="62" class="sos-prog-bg"/>
+            <circle cx="70" cy="70" r="62" class="sos-prog-fill" id="sos-prog-circle"/>
+          </svg>
+          <button class="sos-btn" id="sos-trigger"
+            onmousedown="startSOSHold(event)" onmouseup="cancelSOSHold()"
+            ontouchstart="startSOSHold(event)" ontouchend="cancelSOSHold()"
+            aria-label="Hold for SOS">
+            <span class="material-icons-round sos-icon">crisis_alert</span>
+            <span class="sos-label">HOLD FOR SOS</span>
+            <span class="sos-sub">3 seconds</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ SCREEN 2: SOS ALERT ═══ -->
+    <section class="screen" id="screen-sos">
+      <div class="sos-full-bg">
+        <div class="sos-bg-wave"></div>
+        <!-- Back button -->
+        <button class="sos-back-btn" onclick="cancelSOS()">
+          <span class="material-icons-round">arrow_back</span>
+        </button>
+
+        <div class="sos-anim-wrap">
+          <div class="sos-orbit o1"></div>
+          <div class="sos-orbit o2"></div>
+          <div class="sos-orbit o3"></div>
+          <div class="sos-center-icon">
+            <span class="material-icons-round">location_on</span>
+          </div>
+        </div>
+
+        <h1 class="sos-title">🚨 SOS ALERT</h1>
+        <p class="sos-subtitle">Sending in</p>
+        <div class="sos-big-count" id="sos-count">3</div>
+
+        <div class="sos-glass-card">
+          <div class="sos-card-title">📍 Location shared with:</div>
+          <div class="sos-chips-row">
+            <div class="sos-contact-chip">
+              <div class="chip-avatar" style="background:#FF8A80">M</div>
+              <span>Mom</span>
+            </div>
+            <div class="sos-contact-chip">
+              <div class="chip-avatar" style="background:#EA80FC">P</div>
+              <span>Priya</span>
+            </div>
+            <div class="sos-contact-chip">
+              <div class="chip-avatar" style="background:#FF6E40">🚨</div>
+              <span>112</span>
+            </div>
+          </div>
+          <div class="sos-location-line">
+            <span class="material-icons-round">place</span>
+            Raipur, Chhattisgarh · GPS Active
+          </div>
+        </div>
+
+        <button class="sos-cancel-pill" onclick="cancelSOS()">
+          <span class="material-icons-round">close</span> CANCEL ALERT
+        </button>
+      </div>
+    </section>
+
+    <!-- ═══ SCREEN 3: LIVE TRACKING ═══ -->
+    <section class="screen" id="screen-tracking">
+      <div class="live-top-bar">
+        <button class="back-icon-btn" onclick="goScreen('screen-home');setNav(document.querySelector('.nav-item:first-child'))">
+          <span class="material-icons-round">arrow_back</span>
+        </button>
+        <div class="live-badge-wrap">
+          <div class="live-green-dot"></div>
+          <span class="live-text">LIVE</span>
+        </div>
+        <span class="live-updated-txt" id="live-updated">Updated 2s ago</span>
+        <button class="icon-btn" style="margin-left:auto">
+          <span class="material-icons-round">more_vert</span>
+        </button>
+      </div>
+
+      <div id="tracking-map" class="tracking-map-full"></div>
+
+      <div class="bottom-sheet bs-track">
+        <div class="bs-pill"></div>
+        <div class="bs-track-header">
+          <div class="bs-track-title">
+            <span class="material-icons-round" style="color:#6D2E46">share_location</span>
+            <strong>Sharing with 3 contacts</strong>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" checked/>
+            <span class="tgl-slider"></span>
+          </label>
+        </div>
+        <div class="contacts-grid">
+          <div class="cg-item">
+            <div class="cg-avatar" style="background:linear-gradient(135deg,#F96167,#c0392b)">M</div>
+            <span class="cg-name">Mom</span>
+            <span class="cg-status active-status">Viewing</span>
+          </div>
+          <div class="cg-item">
+            <div class="cg-avatar" style="background:linear-gradient(135deg,#6D2E46,#a04070)">P</div>
+            <span class="cg-name">Priya</span>
+            <span class="cg-status active-status">Viewing</span>
+          </div>
+          <div class="cg-item">
+            <div class="cg-avatar" style="background:linear-gradient(135deg,#4CAF50,#388E3C)">R</div>
+            <span class="cg-name">Riya</span>
+            <span class="cg-status idle-status">Away</span>
+          </div>
+        </div>
+        <button class="outline-btn danger-outline">
+          <span class="material-icons-round">location_off</span> Stop Sharing
+        </button>
+      </div>
+    </section>
+
+    <!-- ═══ SCREEN 4: SAFE ROUTE ═══ -->
+    <section class="screen" id="screen-route">
+      <div class="live-top-bar">
+        <button class="back-icon-btn" onclick="goScreen('screen-home');setNav(document.querySelector('.nav-item:first-child'))">
+          <span class="material-icons-round">arrow_back</span>
+        </button>
+        <span style="font-weight:700;font-size:17px;color:#1A1A2E">Safe Routes</span>
+        <span class="material-icons-round" style="margin-left:auto;color:#6D2E46">tune</span>
+      </div>
+
+      <div id="route-map" class="route-map-half"></div>
+
+      <div class="bottom-sheet bs-route">
+        <div class="bs-pill"></div>
+        <p class="section-label" style="margin-bottom:12px">🗺️ 3 routes found · Raipur</p>
+
+        <div class="route-cards-list">
+          <!-- Route A -->
+          <div class="route-card-v2 recommended-v2" onclick="selectRoute(this)">
+            <div class="rc-left">
+              <div class="rc-score-badge green-badge">94%</div>
+              <div class="rc-score-label">Safe Score</div>
+            </div>
+            <div class="rc-mid">
+              <div class="rc-name">⭐ Route A <span class="rec-tag">Recommended</span></div>
+              <div class="rc-meta">12 min · 2.4 km</div>
+              <div class="rc-tags">
+                <span class="tag-v2 t-green">💡 Well-lit</span>
+                <span class="tag-v2 t-blue">📷 CCTV</span>
+                <span class="tag-v2 t-purple">👮 Police</span>
+              </div>
+            </div>
+            <span class="material-icons-round rc-check" id="check-a">check_circle</span>
+          </div>
+          <!-- Route B -->
+          <div class="route-card-v2" onclick="selectRoute(this)">
+            <div class="rc-left">
+              <div class="rc-score-badge orange-badge">78%</div>
+              <div class="rc-score-label">Safe Score</div>
+            </div>
+            <div class="rc-mid">
+              <div class="rc-name">Route B</div>
+              <div class="rc-meta">9 min · 1.9 km</div>
+              <div class="rc-tags">
+                <span class="tag-v2 t-yellow">⚠️ Dim Light</span>
+                <span class="tag-v2 t-blue">📷 CCTV</span>
+              </div>
+            </div>
+            <span class="material-icons-round rc-check" style="opacity:0">check_circle</span>
+          </div>
+          <!-- Route C -->
+          <div class="route-card-v2" onclick="selectRoute(this)">
+            <div class="rc-left">
+              <div class="rc-score-badge red-badge">61%</div>
+              <div class="rc-score-label">Safe Score</div>
+            </div>
+            <div class="rc-mid">
+              <div class="rc-name">Route C</div>
+              <div class="rc-meta">7 min · 1.6 km</div>
+              <div class="rc-tags">
+                <span class="tag-v2 t-red">🚫 Low Activity</span>
+                <span class="tag-v2 t-yellow">⚠️ No CCTV</span>
+              </div>
+            </div>
+            <span class="material-icons-round rc-check" style="opacity:0">check_circle</span>
+          </div>
+        </div>
+
+        <button class="solid-btn">
+          <span class="material-icons-round">navigation</span> Start Navigation
+        </button>
+      </div>
+    </section>
+
+    <!-- ═══ SCREEN 5: DRIVER VERIFICATION ═══ -->
+    <section class="screen" id="screen-driver">
+      <div class="live-top-bar">
+        <button class="back-icon-btn" onclick="goScreen('screen-home');setNav(document.querySelector('.nav-item:first-child'))">
+          <span class="material-icons-round">arrow_back</span>
+        </button>
+        <span style="font-weight:700;font-size:17px;color:#1A1A2E">Driver Verify</span>
+      </div>
+      <div class="driver-screen-content">
+        <div class="driver-hero-card">
+          <span class="material-icons-round driver-hero-icon">verified_user</span>
+          <p class="driver-hero-txt">Enter vehicle plate or scan QR to verify</p>
+        </div>
+
+        <div class="input-card">
+          <label class="input-label">Vehicle Registration Number</label>
+          <div class="input-row">
+            <span class="material-icons-round" style="color:#6D2E46">directions_car</span>
+            <input type="text" id="vehicle-input" class="v-input" placeholder="CG 04 AB 1234" autocomplete="off"/>
+            <button class="qr-btn" aria-label="Scan QR">
+              <span class="material-icons-round">qr_code_scanner</span>
+            </button>
+          </div>
+          <button class="solid-btn" style="margin-top:14px" onclick="showDriverCard()">
+            <span class="material-icons-round">manage_search</span> Verify Driver
+          </button>
+        </div>
+
+        <!-- Driver result card -->
+        <div class="driver-result-card" id="driver-card">
+          <div class="dr-top-row">
+            <div class="dr-photo-wrap">
+              <div class="dr-photo">🧑</div>
+              <div class="dr-verified-dot">✅</div>
+            </div>
+            <div class="dr-details">
+              <h3 class="dr-name">Ramesh Sahu</h3>
+              <div class="dr-stars">⭐⭐⭐⭐⭐ <span class="dr-rating-num">4.9</span></div>
+              <div class="dr-vehicle-txt">🚗 Alto K10 · White · CG 04 AB 1234</div>
+            </div>
+          </div>
+          <div class="dr-verified-banner">
+            <span class="material-icons-round">shield</span>
+            ✅ Verified by SafeHer Database — Raipur
+          </div>
+          <div class="dr-stats-row">
+            <div class="dr-stat">
+              <span class="ds-val">CG-04-20190012</span>
+              <span class="ds-lbl">License</span>
+            </div>
+            <div class="dr-stat">
+              <span class="ds-val">1,924</span>
+              <span class="ds-lbl">Trips</span>
+            </div>
+            <div class="dr-stat">
+              <span class="ds-val">2021</span>
+              <span class="ds-lbl">Since</span>
+            </div>
+          </div>
+          <button class="report-pill">
+            <span class="material-icons-round">flag</span> Report Issue
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ SCREEN 6: NEARBY SUPPORT ═══ -->
+    <section class="screen" id="screen-nearby">
+      <div class="live-top-bar">
+        <button class="back-icon-btn" onclick="goScreen('screen-home');setNav(document.querySelector('.nav-item:first-child'))">
+          <span class="material-icons-round">arrow_back</span>
+        </button>
+        <span style="font-weight:700;font-size:17px;color:#1A1A2E">Nearby Help</span>
+        <button class="icon-btn" style="margin-left:auto">
+          <span class="material-icons-round">my_location</span>
+        </button>
+      </div>
+      <div class="filter-bar">
+        <button class="filter-chip active" onclick="setFilter(this,'all')">All</button>
+        <button class="filter-chip" onclick="setFilter(this,'police')">👮 Police</button>
+        <button class="filter-chip" onclick="setFilter(this,'hospital')">🏥 Hospital</button>
+        <button class="filter-chip" onclick="setFilter(this,'volunteer')">🤝 Volunteer</button>
+      </div>
+
+      <div id="nearby-map" class="nearby-map-area"></div>
+
+      <div class="bottom-sheet bs-nearby">
+        <div class="bs-pill"></div>
+        <p class="section-label" style="margin-bottom:10px">3 locations near you</p>
+        <div class="nearby-items-list">
+          <div class="nb-item police-item">
+            <div class="nb-icon-box police-box">👮</div>
+            <div class="nb-info">
+              <strong>Civil Lines Police Station</strong>
+              <span>0.3 km · Open 24/7 · Raipur</span>
+            </div>
+            <div class="nb-actions">
+              <button class="nb-call police-call" onclick="callHelp('100')">
+                <span class="material-icons-round">call</span>
+              </button>
+              <button class="nb-map-btn">
+                <span class="material-icons-round">map</span>
+              </button>
+            </div>
+          </div>
+          <div class="nb-item hospital-item">
+            <div class="nb-icon-box hospital-box">🏥</div>
+            <div class="nb-info">
+              <strong>AIIMS Raipur</strong>
+              <span>1.1 km · Emergency Open</span>
+            </div>
+            <div class="nb-actions">
+              <button class="nb-call hospital-call" onclick="callHelp('102')">
+                <span class="material-icons-round">call</span>
+              </button>
+              <button class="nb-map-btn">
+                <span class="material-icons-round">map</span>
+              </button>
+            </div>
+          </div>
+          <div class="nb-item volunteer-item">
+            <div class="nb-icon-box volunteer-box">🤝</div>
+            <div class="nb-info">
+              <strong>SafeHer Volunteer – Sunita</strong>
+              <span>0.7 km · Available now</span>
+            </div>
+            <div class="nb-actions">
+              <button class="nb-call volunteer-call" onclick="callHelp('Sunita')">
+                <span class="material-icons-round">call</span>
+              </button>
+              <button class="nb-map-btn">
+                <span class="material-icons-round">map</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button class="fab-emergency" onclick="callHelp('112')">
+        <span class="material-icons-round">emergency</span>
+        <span>Call 112</span>
+      </button>
+    </section>
+
+  </main>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="bottom-nav">
+    <div class="nav-active-pill" id="nav-pill"></div>
+    <button class="nav-item active" id="nav-0" onclick="goScreen('screen-home');setNav(this)">
+      <span class="material-icons-round">home</span>
+      <span>Home</span>
+    </button>
+    <button class="nav-item" id="nav-1" onclick="goScreen('screen-tracking');setNav(this)">
+      <span class="material-icons-round">map</span>
+      <span>Map</span>
+    </button>
+    <button class="nav-item" id="nav-2" onclick="goScreen('screen-sos');setNav(this)">
+      <span class="material-icons-round">notifications_active</span>
+      <span>Alerts</span>
+    </button>
+    <button class="nav-item" id="nav-3" onclick="goScreen('screen-driver');setNav(this)">
+      <span class="material-icons-round">person</span>
+      <span>Profile</span>
+    </button>
+  </nav>
+
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
